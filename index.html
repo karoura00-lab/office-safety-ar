@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>السلامة في المكتب — موديول تفاعلي</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#ffffff; --ink:#1f2937; --muted:#6b7280;
+    --accent:#b45309; --accent-soft:#fef3c7; --ok:#047857; --ok-soft:#d1fae5;
+    --bad:#b91c1c; --bad-soft:#fee2e2; --line:#e5e7eb;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic","Dubai",Arial,sans-serif;
+    line-height:1.7; font-size:17px;
+  }
+  header{
+    background:linear-gradient(135deg,#1f2937,#374151);
+    color:#fff; padding:22px 20px 26px;
+  }
+  .wrap{max-width:1080px;margin:0 auto}
+  header h1{margin:0 0 6px;font-size:1.55rem;letter-spacing:.2px}
+  header p{margin:0;color:#d1d5db;font-size:.95rem}
+  .badge{
+    display:inline-block;background:#fbbf24;color:#1f2937;font-weight:700;
+    font-size:.75rem;padding:3px 10px;border-radius:999px;margin-bottom:10px;
+  }
+  main{padding:22px 16px 60px}
+  .intro,.panel,.stage{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    box-shadow:0 1px 2px rgba(16,24,40,.05);
+  }
+  .intro{padding:20px;margin-bottom:18px}
+  .intro h2{margin:0 0 8px;font-size:1.15rem}
+  .intro ul{margin:8px 0 0;padding-inline-start:20px;color:#374151}
+  .intro li{margin-bottom:4px}
+  .btn{
+    appearance:none;border:0;cursor:pointer;font:inherit;font-weight:700;
+    background:var(--accent);color:#fff;padding:11px 22px;border-radius:12px;
+    transition:transform .08s ease,filter .15s ease;
+  }
+  .btn:hover{filter:brightness(1.07)}
+  .btn:active{transform:translateY(1px)}
+  .btn.ghost{background:#fff;color:var(--accent);border:1.5px solid var(--accent)}
+  .btn:focus-visible,.hotspot:focus-visible{outline:3px solid #f59e0b;outline-offset:3px}
+  .layout{display:grid;grid-template-columns:1fr 320px;gap:18px;align-items:start}
+  @media (max-width:860px){.layout{grid-template-columns:1fr}}
+  .stage{padding:14px;position:relative}
+  .scene{position:relative;width:100%;aspect-ratio:900/520;border-radius:12px;overflow:hidden;background:#fafaf9}
+  .scene svg{display:block;width:100%;height:100%}
+  .hotspot{
+    position:absolute;width:44px;height:44px;transform:translate(-50%,-50%);
+    border-radius:50%;border:2px dashed rgba(180,83,9,.75);background:rgba(251,191,36,.18);
+    cursor:pointer;padding:0;transition:background .15s ease,border-color .15s ease;
+  }
+  .hotspot:hover{background:rgba(251,191,36,.45)}
+  .hotspot.found{border:2px solid var(--ok);background:rgba(4,120,87,.25);cursor:default}
+  .hotspot.wrong{border:2px solid var(--bad);background:rgba(185,28,28,.2)}
+  .panel{padding:18px}
+  .panel h3{margin:0 0 10px;font-size:1rem;color:#111827}
+  .meter{height:10px;background:#eef2f7;border-radius:999px;overflow:hidden;margin:8px 0 14px}
+  .meter > span{display:block;height:100%;width:0;background:var(--accent);transition:width .35s ease}
+  .stat{display:flex;justify-content:space-between;font-size:.92rem;color:var(--muted);margin-bottom:2px}
+  .stat b{color:var(--ink);font-size:1.05rem}
+  .feedback{
+    margin-top:14px;padding:12px 14px;border-radius:12px;font-size:.95rem;
+    background:#f3f4f6;color:#374151;min-height:64px;
+  }
+  .feedback.ok{background:var(--ok-soft);color:#065f46}
+  .feedback.bad{background:var(--bad-soft);color:#7f1d1d}
+  .feedback strong{display:block;margin-bottom:2px}
+  .log{list-style:none;margin:14px 0 0;padding:0;font-size:.9rem}
+  .log li{padding:7px 0;border-bottom:1px dashed var(--line);color:#374151}
+  .log li:last-child{border-bottom:0}
+  .done{margin-top:14px;padding:14px;border-radius:12px;background:var(--ok-soft);color:#065f46;display:none}
+  .done.show{display:block}
+  .hint{font-size:.85rem;color:var(--muted);margin-top:10px}
+  footer{text-align:center;color:#9ca3af;font-size:.82rem;padding:0 16px 30px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <span class="badge">موديول تفاعلي · ٥ دقائق</span>
+    <h1>السلامة في المكتب: دور على المخاطر</h1>
+    <p>اتفرج على المكتب، واضغط على أي حاجة ممكن تسبب إصابة أو حريق. فيه مخاطر حقيقية وفيه حاجات سليمة — خد بالك.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="intro">
+    <h2>إزاي تلعب؟</h2>
+    <ul>
+      <li>فيه <b>٥ مخاطر</b> مخفية في المكتب. اضغط على مكانها في الرسمة.</li>
+      <li>كل خطر تلاقيه = ١٠ نقط، وكل ضغطة غلط = خصم ٣ نقط.</li>
+      <li>بعد كل ضغطة هيظهرلك سبب الخطر وإزاي تتفادى.</li>
+    </ul>
+  </section>
+
+  <div class="layout">
+    <section class="stage" aria-label="رسمة المكتب">
+      <div class="scene" id="scene">
+        <svg viewBox="0 0 900 520" role="img" aria-label="رسم توضيحي لمكتب فيه عدة أشياء">
+          <!-- wall and floor -->
+          <rect x="0" y="0" width="900" height="380" fill="#f5f5f4"/>
+          <rect x="0" y="380" width="900" height="140" fill="#e7e5e4"/>
+          <line x1="0" y1="380" x2="900" y2="380" stroke="#d6d3d1" stroke-width="2"/>
+          <!-- window -->
+          <rect x="380" y="60" width="200" height="120" rx="6" fill="#bae6fd" stroke="#94a3b8" stroke-width="3"/>
+          <line x1="480" y1="60" x2="480" y2="180" stroke="#94a3b8" stroke-width="3"/>
+          <!-- door with exit sign -->
+          <rect x="60" y="150" width="120" height="230" rx="4" fill="#d6d3d1" stroke="#a8a29e" stroke-width="3"/>
+          <rect x="74" y="168" width="92" height="60" rx="4" fill="#a7f3d0"/>
+          <circle cx="160" cy="270" r="5" fill="#78716c"/>
+          <rect x="72" y="112" width="96" height="26" rx="4" fill="#059669"/>
+          <text x="120" y="131" text-anchor="middle" font-size="15" fill="#fff" font-family="Tahoma,Arial">مخرج</text>
+          <!-- box blocking the door -->
+          <rect x="85" y="298" width="86" height="72" rx="4" fill="#d97706" opacity="0.92"/>
+          <line x1="85" y1="330" x2="171" y2="330" stroke="#b45309" stroke-width="2"/>
+          <text x="128" y="292" text-anchor="middle" font-size="14" fill="#78716c" font-family="Tahoma,Arial">كرتون</text>
+          <!-- extinguisher -->
+          <rect x="236" y="196" width="30" height="78" rx="8" fill="#dc2626"/>
+          <rect x="244" y="182" width="14" height="18" rx="3" fill="#7f1d1d"/>
+          <text x="251" y="294" text-anchor="middle" font-size="14" fill="#78716c" font-family="Tahoma,Arial">طفاية</text>
+          <!-- desk -->
+          <rect x="330" y="286" width="300" height="18" rx="4" fill="#a16207"/>
+          <rect x="344" y="304" width="14" height="76" fill="#854d0e"/>
+          <rect x="602" y="304" width="14" height="76" fill="#854d0e"/>
+          <!-- monitor -->
+          <rect x="392" y="200" width="150" height="86" rx="6" fill="#1f2937"/>
+          <rect x="400" y="208" width="134" height="70" rx="3" fill="#38bdf8"/>
+          <rect x="462" y="286" width="10" height="0" fill="#1f2937"/>
+          <!-- cup near the edge -->
+          <rect x="588" y="246" width="34" height="40" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+          <rect x="588" y="246" width="34" height="9" fill="#a16207"/>
+          <text x="605" y="236" text-anchor="middle" font-size="14" fill="#78716c" font-family="Tahoma,Arial">كوب</text>
+          <!-- chair -->
+          <rect x="400" y="330" width="70" height="16" rx="5" fill="#334155"/>
+          <rect x="424" y="346" width="22" height="34" fill="#475569"/>
+          <rect x="404" y="380" width="62" height="8" rx="4" fill="#334155"/>
+          <!-- cable across the walkway -->
+          <path d="M 330 392 C 400 412 500 372 600 396 S 760 420 800 396" fill="none" stroke="#111827" stroke-width="7" stroke-linecap="round"/>
+          <text x="500" y="368" text-anchor="middle" font-size="14" fill="#78716c" font-family="Tahoma,Arial">سلك</text>
+          <!-- power strip -->
+          <rect x="672" y="352" width="96" height="34" rx="6" fill="#e5e7eb" stroke="#9ca3af" stroke-width="2"/>
+          <rect x="682" y="340" width="12" height="14" fill="#374151"/>
+          <rect x="702" y="340" width="12" height="14" fill="#374151"/>
+          <rect x="722" y="340" width="12" height="14" fill="#374151"/>
+          <rect x="742" y="340" width="12" height="14" fill="#374151"/>
+          <text x="720" y="410" text-anchor="middle" font-size="14" fill="#78716c" font-family="Tahoma,Arial">مشترك</text>
+          <!-- puddle + socket -->
+          <rect x="806" y="296" width="34" height="34" rx="4" fill="#d1d5db" stroke="#9ca3af" stroke-width="2"/>
+          <ellipse cx="824" cy="452" rx="62" ry="18" fill="#60a5fa" opacity="0.85"/>
+          <text x="824" y="490" text-anchor="middle" font-size="14" fill="#78716c" font-family="Tahoma,Arial">ماء + مقبس</text>
+          <!-- shelf with plant -->
+          <rect x="756" y="112" width="110" height="10" rx="3" fill="#a16207"/>
+          <rect x="790" y="86" width="24" height="26" rx="4" fill="#c2410c"/>
+          <circle cx="802" cy="80" r="16" fill="#16a34a"/>
+          <text x="811" y="146" text-anchor="middle" font-size="14" fill="#78716c" font-family="Tahoma,Arial">نبتة</text>
+        </svg>
+
+        <!-- hotspots -->
+        <button class="hotspot" data-id="cup"   style="left:67.2%;top:49.6%" aria-label="كوب على حافة المكتب"></button>
+        <button class="hotspot" data-id="box"   style="left:14.2%;top:64.4%" aria-label="كرتون أمام باب الطوارئ"></button>
+        <button class="hotspot" data-id="water" style="left:91.5%;top:86.5%" aria-label="ماء مسكوب قرب مقبس الكهرباء"></button>
+        <button class="hotspot" data-id="cable" style="left:55.5%;top:75.5%" aria-label="سلك ممدود في الممر"></button>
+        <button class="hotspot" data-id="strip" style="left:80%;top:70%" aria-label="مشترك كهرباء محمّل"></button>
+        <button class="hotspot" data-id="ext"   style="left:27.8%;top:45%" aria-label="طفاية حريق"></button>
+        <button class="hotspot" data-id="plant" style="left:89.5%;top:15.5%" aria-label="نبتة على الرف"></button>
+        <button class="hotspot" data-id="chair" style="left:48%;top:69%" aria-label="كرسي مكتب"></button>
+      </div>
+      <p class="hint">لو الضغطة ما عملتش حاجة، جرّب على الحواف — كل عنصر ليه دايرة خاصة بيه.</p>
+    </section>
+
+    <aside class="panel">
+      <h3>تقدّمك</h3>
+      <div class="stat"><span>المخاطر اللي لقيتها</span><b><span id="found">0</span> / 5</b></div>
+      <div class="meter"><span id="bar"></span></div>
+      <div class="stat"><span>النقط</span><b id="score">0</b></div>
+      <div class="feedback" id="feedback">ابدأ بالضغط على أي حاجة شايفها خطر.</div>
+      <div class="done" id="done">
+        <strong>خلصت الجولة 👏</strong>
+        <p style="margin:6px 0 0" id="doneText"></p>
+      </div>
+      <ul class="log" id="log" aria-live="polite"></ul>
+      <button class="btn ghost" id="reset" style="margin-top:16px;width:100%">إعادة من الأول</button>
+    </aside>
+  </div>
+</main>
+
+<footer>موديول تدريبي من إعداد فاطمة عبد الفتاح · يعمل بدون إنترنت</footer>
+
+<script>
+(function(){
+  var ITEMS = {
+    cup:   {hazard:true,  title:"كوب على حافة المكتب",      why:"أي حركة بالموس أو الكوع توقع الكوب على الكيبورد أو المشترك. خلي المشروبات بعيد عن حافة المكتب وبعيد عن الأجهزة."},
+    box:   {hazard:true,  title:"كرتون أمام باب الطوارئ",   why:"ده بيسدّ طريق الخروج وقت الحريق. أي حاجة تتشال من أمام أبواب الطوارئ فورًا، والممر يفضل فاضي دايمًا."},
+    water: {hazard:true,  title:"ماء مسكوب تحت المقبس",     why:"الماء + الكهرباء = صعقة أو ماس كهربائي. نشّف المكان فورًا، وابعد السوائل عن المقابس والأجهزة."},
+    cable: {hazard:true,  title:"سلك ممدود في الممر",       why:"أشهر سبب للتعثر في المكاتب. مرّر الأسلاك في مجرى على الحيطة أو غطّيها بمسطرة أرضية."},
+    strip: {hazard:true,  title:"مشترك كهرباء محمّل",       why:"مشترك واحد مغذّي سخان + شاحن + طابعة بيسخن وبيولّع. وزّع الأحمال على مقابس مختلفة، وابعد المشترك عن السجاد."},
+    ext:   {hazard:false, title:"طفاية حريق في مكانها",     why:"دي مش خطر — دي صح. المطلوب إنها تكون ظاهرة ومعلّى عليها وحد يعرف يستخدمها."},
+    plant: {hazard:false, title:"نبتة على الرف",            why:"مش خطر. بس خلي بالك إن الري الزيادة جنب الأجهزة مش فكرة كويسة."},
+    chair: {hazard:false, title:"كرسي مكتب متظبط",          why:"مش خطر. الكرسي المتظبط بيقلل شد الرقبة والضهر، وسيبه بعيد عن الممر."
+  };
+  var TOTAL_HAZARDS = 5;
+  var found = 0, score = 0, locked = false;
+
+  var scene    = document.getElementById("scene");
+  var feedback = document.getElementById("feedback");
+  var foundEl  = document.getElementById("found");
+  var scoreEl  = document.getElementById("score");
+  var bar      = document.getElementById("bar");
+  var logEl    = document.getElementById("log");
+  var doneEl   = document.getElementById("done");
+  var doneText = document.getElementById("doneText");
+
+  function render(){
+    foundEl.textContent = found;
+    scoreEl.textContent = score;
+    bar.style.width = (found / TOTAL_HAZARDS * 100) + "%";
+  }
+
+  function say(kind, title, why){
+    feedback.className = "feedback " + (kind || "");
+    feedback.innerHTML = "<strong>" + title + "</strong>" + why;
+  }
+
+  function addLog(text){
+    var li = document.createElement("li");
+    li.textContent = text;
+    logEl.appendChild(li);
+  }
+
+  function finish(){
+    locked = true;
+    doneEl.classList.add("show");
+    var msg = "لقطت كل المخاطر الخمسة. النقط النهائية: " + score + ". ";
+    msg += score >= 45 ? "أداء ممتاز — كده المكتب آمن." : "تمام، بس راجع الحاجات اللي ضغطت عليها بالغلط.";
+    doneText.textContent = msg;
+    say("ok", "خلصت ✔", "المخاطر الخمسة كلها اتلقطت. اضغط «إعادة من الأول» لو عايز تجرب تاني.");
+  }
+
+  scene.addEventListener("click", function(e){
+    var btn = e.target.closest(".hotspot");
+    if (!btn || locked) return;
+    var id = btn.getAttribute("data-id");
+    if (btn.classList.contains("found") || btn.classList.contains("wrong")) return;
+    var item = ITEMS[id];
+    if (!item) return;
+
+    if (item.hazard){
+      btn.classList.add("found");
+      found++;
+      score += 10;
+      say("ok", "خطر حقيقي: " + item.title, item.why);
+      addLog("✔ " + item.title + " (+١٠)");
+      render();
+      if (found === TOTAL_HAZARDS) finish();
+    } else {
+      btn.classList.add("wrong");
+      score = Math.max(0, score - 3);
+      say("bad", "دي مش خطر: " + item.title, item.why);
+      addLog("✘ " + item.title + " (−٣)");
+      render();
+    }
+  });
+
+  document.getElementById("reset").addEventListener("click", function(){
+    found = 0; score = 0; locked = false;
+    logEl.innerHTML = "";
+    doneEl.classList.remove("show");
+    Array.prototype.forEach.call(document.querySelectorAll(".hotspot"), function(h){
+      h.classList.remove("found","wrong");
+    });
+    say("", "ابدأ من جديد", "دور على الخمس مخاطر تاني.");
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
